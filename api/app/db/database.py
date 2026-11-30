@@ -2,13 +2,33 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.config import settings
 
-connect_args = {}
-if settings.DATABASE_TYPE == "sqlite":
-    connect_args = {"check_same_thread": False}
+def build_engine_kwargs(database_type: str) -> dict:
+    """Construye los argumentos del engine SQLAlchemy con validación y reciclado de conexiones."""
+    if database_type == "sqlite":
+        return {
+            "connect_args": {"check_same_thread": False},
+            "pool_pre_ping": True,
+        }
+
+    return {
+        "connect_args": {
+            "connect_timeout": 10,
+            "keepalives": 1,
+            "keepalives_idle": 30,
+            "keepalives_interval": 10,
+            "keepalives_count": 5,
+        },
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+        "pool_size": 5,
+        "max_overflow": 10,
+        "pool_timeout": 30,
+    }
+
 
 engine = create_engine(
     settings.db_url,
-    connect_args=connect_args
+    **build_engine_kwargs(settings.DATABASE_TYPE),
 )
 
 SessionLocal = sessionmaker(

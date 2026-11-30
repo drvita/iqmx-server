@@ -11,6 +11,10 @@ function createClient() {
   const env = getEnv();
   return postgres(env.DATABASE_URL, {
     max: 10,
+    idle_timeout: 20,
+    max_lifetime: 60 * 15,
+    connect_timeout: 10,
+    keep_alive: 30,
     onnotice: () => {},
     connection: {
       search_path: "checador, public",
