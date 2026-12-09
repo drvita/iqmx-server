@@ -1,5 +1,9 @@
-# Stage 1: Pre-installed dependencies from base image
-FROM drvita1982/iqmx-frontend-base:latest AS deps
+# Stage 1: Install dependencies cleanly with BuildKit cache
+FROM node:22-alpine AS deps
+RUN apk add --no-cache libc6-compat
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit
 
 # Stage 2: Build the Next.js application
 FROM node:22-alpine AS builder
@@ -19,6 +23,17 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NODE_OPTIONS="--max-old-space-size=192"
 ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN apk upgrade --no-cache && \
+    rm -rf \
+      /usr/local/lib/node_modules/npm \
+      /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm \
+      /usr/local/bin/npx \
+      /usr/local/bin/corepack \
+      /usr/local/bin/yarn \
+      /usr/local/bin/yarnpkg \
+      /opt/yarn-*
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs

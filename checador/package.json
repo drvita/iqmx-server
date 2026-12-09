@@ -28,7 +28,7 @@
     "heic-to": "^1.6.7",
     "ioredis": "^6.0.0",
     "lucide-react": "^0.469.0",
-    "next": "^16.0.7",
+    "next": "^16.4.6",
     "onnxruntime-web": "^1.20.1",
     "pdf-lib": "^1.17.1",
     "postgres": "^4.1.1",
@@ -46,7 +46,7 @@
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
     "eslint": "^9",
-    "eslint-config-next": "16.0.5",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"

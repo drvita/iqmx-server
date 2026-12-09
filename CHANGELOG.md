@@ -7,6 +7,22 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 > **Zona horaria de referencia:** Ciudad de México (CST / UTC-6).
 
+## [1.30.1] - 2026-12-08
+
+### Seguridad
+
+- **Actualización Crítica de Next.js y Dependencias Transitivas (`web/`, `crm/`, `checador/`)**:
+  - **`web/`**: actualización de Next.js a `16.5.1` (`eslint-config-next` `16.4.6`), `sharp` a `0.35.6`, `nanoid` a `3.3.20`, y `overrides` para `postcss >= 8.5.18` (`8.5.34`) y `source-map-js >= 1.2.2` (`1.3.0`) en [`web/package.json`](file:///Users/laclavees12345/code/iqissmexico/main/web/package.json) y [`web/package-lock.json`](file:///Users/laclavees12345/code/iqissmexico/main/web/package-lock.json).
+  - **`crm/`**: actualización de Next.js a `15.5.29` (`@next/eslint-plugin-next` y `eslint-config-next` `15.5.29`), y `overrides` en [`crm/pnpm-workspace.yaml`](file:///Users/laclavees12345/code/iqissmexico/main/crm/pnpm-workspace.yaml) para `sharp` (`0.35.6`), `postcss` (`8.5.34`), `nanoid@^3.0.0 >= 3.3.18` y `source-map-js` (`1.3.0`) reflejados en [`crm/package.json`](file:///Users/laclavees12345/code/iqissmexico/main/crm/package.json) y [`crm/pnpm-lock.yaml`](file:///Users/laclavees12345/code/iqissmexico/main/crm/pnpm-lock.yaml).
+  - **`checador/`**: alineación de `next` (`16.4.6`) y `eslint-config-next` (`16.4.6`) en [`checador/package.json`](file:///Users/laclavees12345/code/iqissmexico/main/checador/package.json) manteniendo `sharp 0.35.5`, `postcss 8.5.32`, `nanoid 3.3.20` y `source-map-js 1.2.2`.
+- **Endurecimiento de Imágenes Docker de Producción (`runner`)**:
+  - En [`web/Dockerfile`](file:///Users/laclavees12345/code/iqissmexico/main/web/Dockerfile), [`crm/Dockerfile`](file:///Users/laclavees12345/code/iqissmexico/main/crm/Dockerfile) y [`checador/Dockerfile`](file:///Users/laclavees12345/code/iqissmexico/main/checador/Dockerfile), agregado `apk upgrade --no-cache` (parcheo de `zlib`, `libssl3`, `libcrypto3`, `busybox`) y remoción de `npm`, `npx`, `corepack`, `yarn` y `yarnpkg` del runtime final para eliminar CVEs de herramientas CLI (`tar`, `cross-spawn`, `brace-expansion`, `pacote`, `sigstore`, `ip-address`, `picomatch`).
+
+### Mejorado
+
+- **Dockerfiles Autónomos sin Imágenes Base Externas de Node**:
+  - Reemplazo de `drvita1982/iqmx-frontend-base:latest`, `drvita1982/iqmx-crm-base:latest` y `drvita1982/iqmx-checador-base:latest` por stage autónomo `node:22-alpine AS deps` con caché BuildKit (`npm ci` / `pnpm install --frozen-lockfile`), conservando compatibilidad con `target: deps` en [`docker-compose.yml`](file:///Users/laclavees12345/code/iqissmexico/main/docker-compose.yml) y eliminando el `npm install` incremental en la etapa `builder` de [`checador/Dockerfile`](file:///Users/laclavees12345/code/iqissmexico/main/checador/Dockerfile).
+
 ## [1.30.0] - 2026-11-26
 
 ### Añadido

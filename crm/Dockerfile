@@ -3,8 +3,12 @@
 # Basada en imagen base preinstalada: drvita1982/iqmx-crm-base:latest
 # ============================================================
 
-# Stage 1: Dependencias preinstaladas desde imagen base en Docker Hub
-FROM drvita1982/iqmx-crm-base:latest AS deps
+# Stage 1: Instalación limpia de dependencias con caché BuildKit
+FROM node:22-alpine AS deps
+RUN apk add --no-cache libc6-compat && corepack enable
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 
 # Stage 2: Compilación de Next.js y scripts bundleados
 FROM node:22-alpine AS builder
@@ -32,6 +36,17 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN apk upgrade --no-cache && \
+    rm -rf \
+      /usr/local/lib/node_modules/npm \
+      /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm \
+      /usr/local/bin/npx \
+      /usr/local/bin/corepack \
+      /usr/local/bin/yarn \
+      /usr/local/bin/yarnpkg \
+      /opt/yarn-*
 RUN addgroup -S iqmx && adduser -S iqmx -G iqmx
 # Punto de montaje del volumen de adjuntos, propiedad del usuario de la app
 RUN mkdir -p /data/media && chown -R iqmx:iqmx /data
